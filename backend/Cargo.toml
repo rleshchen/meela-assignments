@@ -4,11 +4,38 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+# env
 dotenv = "0.15.0"
 env_logger = "0.11.8"
-log = "0.4.27"
-poem = { version = "3.1.11", features = ["static-files"] }
-serde = "1.0.219"
-sqlx = { version = "0.8.6", features = ["sqlite", "runtime-tokio"] }
-thiserror = "2.0.12"
-tokio = { version = "1.45.1", features = ["full"] }
+envy = "0.4.2"
+# json
+serde = { version = "1.0", features = ["derive"] }
+# db
+sqlx = { version = "0.8.6", features = ["postgres", "runtime-tokio", "migrate"] }
+postgres = "0.19.10"
+# http
+async-graphql-axum = "7.2.1"
+async-graphql = "7.2.1"
+axum = { version = "0.8.9" , features = ["macros"]}
+# utils
+anyhow = { version = "1.0.105", default-features = false }
+log = "0.4.35"
+tokio = { version = "1.54.1", features = ["full"] }
+
+[[bin]]
+name = "app"
+path = "src/main.rs"
+
+# slim binary
+[profile.release]
+lto = true
+
+# speed up libraries
+[profile.dev.package."*"]
+opt-level = 2
+
+# so we won't run out of disk space
+[profile.test]
+debug=false
+strip="debuginfo"
+opt-level=0

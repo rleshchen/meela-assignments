@@ -1,25 +1,7 @@
 # Backend template
 
 ## Setup
-
-1. Install sqlx cli
-
-    ```sh
-    $ cargo install sqlx-cli
-    ```
-
-2. Create the database.
-
-    ```sh
-    $ sqlx db create
-    ```
-
-3. Run sql migrations
-
-    ```sh
-    $ sqlx migrate run
-    ```
-
+0. Run ```docker-compose up -d``` to start the db (postgres)
 ## Usage
 
 Start the server

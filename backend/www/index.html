@@ -1,8 +1,18 @@
-<html>
+<!DOCTYPE html>
+<html lang="en">
 <head>
-	<title>Hello world</title>
-</head>
+	  <meta charset="utf-8" />
+	  <title>Apollo Sandbox</title>
+	  <style>html, body, #sandbox { margin: 0; height: 100%; width: 100%; }</style>
+	</head>
 <body>
-	<h1>Hello world</h1>
+  <div id="sandbox"></div>
+  <script src="https://embeddable-sandbox.cdn.apollographql.com/_latest/embeddable-sandbox.umd.production.min.js"></script>
+  <script>
+	    new window.EmbeddedSandbox({
+			      target: '#sandbox',
+	      initialEndpoint: window.location.origin + '/',
+	    });
+	  </script>
 </body>
 </html>
