@@ -5,3 +5,9 @@ export const SUBMIT_ANSWERS = gql(`
     answers(onboardingId: $onboardingId, answers: $answers)
   }
 `)
+
+export const CREATE_ONBOARDING = gql(`
+  mutation CreateOnboarding($onboardingType: OnboardingType!) {
+    onboarding(onboardingType: $onboardingType)
+  }
+`)
