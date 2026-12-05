@@ -11,6 +11,10 @@
 * Happy path integration test
 ## How to run
 ### Docker
+#### Requirements
+ * docker - 29.4.1
+ * docker compose - 5.1.3
+ * host system - I use Ubuntu 26.04, so any debian based system would do. Can't guarantee Mac or Windows though
 * go to artefact folder: ```cd artefact```
 * run ```docker-compose build``` or ```docker compose build```(depends on how old your docker is)
 * run ```docker-compose up -d``` or ```docker compose up -d```(depends on how old your docker is)
