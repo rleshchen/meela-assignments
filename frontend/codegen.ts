@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import type { CodegenConfig } from '@graphql-codegen/cli';
+import type {CodegenConfig} from '@graphql-codegen/cli';
 
 const schemaUrl = process.env.SCHEMA_URL;
 
@@ -9,10 +9,11 @@ if (!schemaUrl) {
 
 const config: CodegenConfig = {
     schema: schemaUrl,
-    documents: ['src/**/*.{ts,tsx}'],
+    documents: ['src/gql/*.ts'],
     generates: {
-        './src/gql/': {
+        './src/gql/generated/': {
             preset: 'client',
+            config: { scalars: { UUID: 'string' } },
         },
     },
 };
