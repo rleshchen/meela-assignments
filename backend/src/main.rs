@@ -1,12 +1,8 @@
-mod config;
-mod server;
-pub mod types;
-
-use crate::config::configure;
-use crate::server::start_server;
 use anyhow::Result;
 use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
+use backend::config::configure;
+use backend::server::start_server;
 
 #[tokio::main]
 pub async fn main() -> Result<()> {

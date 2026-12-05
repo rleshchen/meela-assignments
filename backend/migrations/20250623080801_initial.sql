@@ -1,20 +1,23 @@
 create type "OnboardingType" as enum ('Individual', 'Company');
 create type "OnboardingState" as enum ('Pending', 'Completed');
 create type "QuestionMetaType" as enum ('text', 'select', 'multiselect');
-create table onboarding
-(
-    id          serial primary key,
-    "public_id" uuid              not null,
-    "type"      "OnboardingType"  not null default 'Individual',
-    "state"     "OnboardingState" not null default 'Pending'
-);
 
 create table questionnaire
 (
-    id              serial primary key,
-    "name"          text not null,
-    "onboarding_id" int references onboarding (id) default null
+    id     serial primary key,
+    "name" text not null unique
 );
+
+create table onboarding
+(
+    id                 serial primary key,
+    "public_id"        uuid              not null,
+    "type"             "OnboardingType"  not null        default 'Individual',
+    "state"            "OnboardingState" not null        default 'Pending',
+    "questionnaire_id" int references questionnaire (id) default null unique
+);
+
+
 
 create table question
 (

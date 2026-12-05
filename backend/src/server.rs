@@ -11,7 +11,7 @@ use std::net::SocketAddr;
 use std::sync::Arc;
 use tokio::net::TcpListener;
 use uuid::{uuid, Uuid};
-use crate::types::{Answer, Onboarding, OnboardingType};
+use crate::types::{Answer, AnswerInput, Onboarding, OnboardingState, OnboardingType};
 
 struct Query {
     db: Arc<PgPool>,
@@ -27,6 +27,7 @@ impl Query {
         let _ = id;
         Ok(Onboarding {
             onboarding_type: OnboardingType::Individual,
+            state: OnboardingState::Pending,
             questions: vec![],
             answers: vec![],
         })
@@ -38,7 +39,7 @@ impl Mutation {
     async fn onboarding(&self, ctx: &Context<'_>, onboarding_type: OnboardingType) -> Result<Uuid> {
         Ok( Uuid::new_v4())
     }
-    async fn answers(&self, ctx: &Context<'_>, answers: Vec<Answer>) -> Result<bool> {
+    async fn answers(&self, ctx: &Context<'_>, answers: Vec<AnswerInput>) -> Result<bool> {
         Ok(true)
     }
 }
