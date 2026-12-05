@@ -1,5 +1,6 @@
 mod config;
 mod server;
+pub mod types;
 
 use crate::config::configure;
 use crate::server::start_server;

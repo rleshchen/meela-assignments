@@ -1,0 +1,5 @@
+[tasks.seed]
+env_files = ["./.env"]
+script = '''
+psql "$DATABASE_URL" -f seeds/20261205122634_default_questionnare.sql
+'''

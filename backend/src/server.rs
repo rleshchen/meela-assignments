@@ -10,6 +10,8 @@ use sqlx::PgPool;
 use std::net::SocketAddr;
 use std::sync::Arc;
 use tokio::net::TcpListener;
+use uuid::{uuid, Uuid};
+use crate::types::{Answer, Onboarding, OnboardingType};
 
 struct Query {
     db: Arc<PgPool>,
@@ -21,14 +23,22 @@ struct Mutation {
 
 #[Object]
 impl Query {
-    async fn onboarding(&self, ctx: &Context<'_>) -> Result<bool> {
-        Ok(true)
+    async fn onboarding(&self, ctx: &Context<'_>, id: Uuid) -> Result<Onboarding> {
+        let _ = id;
+        Ok(Onboarding {
+            onboarding_type: OnboardingType::Individual,
+            questions: vec![],
+            answers: vec![],
+        })
     }
 }
 
 #[Object]
 impl Mutation {
-    async fn answers(&self, ctx: &Context<'_>, answers: Vec<String>) -> Result<bool> {
+    async fn onboarding(&self, ctx: &Context<'_>, onboarding_type: OnboardingType) -> Result<Uuid> {
+        Ok( Uuid::new_v4())
+    }
+    async fn answers(&self, ctx: &Context<'_>, answers: Vec<Answer>) -> Result<bool> {
         Ok(true)
     }
 }
