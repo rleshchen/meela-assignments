@@ -11,15 +11,15 @@
 * Happy path integration test
 ## How to run
 ### Docker
-#### Requirements
- * docker - 29.4.1
- * docker compose - 5.1.3
- * host system - I use Ubuntu 26.04, so any debian based system would do. Can't guarantee Mac or Windows though
 * go to artefact folder: ```cd artefact```
 * run ```docker-compose build``` or ```docker compose build```(depends on how old your docker is)
 * run ```docker-compose up -d``` or ```docker compose up -d```(depends on how old your docker is)
 * for default questions to be imported ```psql "$DATABASE_URL" -f 20261205122634_default_questionnare.sql```
 * go to [http://127.0.0.1:8080/](http://127.0.0.1:8080/)
+#### Requirements
+* docker - 29.4.1
+* docker compose - 5.1.3
+* host system - I use Ubuntu 26.04, so any debian based system would do. Can't guarantee Mac or Windows though
 #### Known pitfalls
 * Sometimes postgres is not opening the ports, try ```docker-compose up -d``` again then
 * Application doesn't work without initial data
