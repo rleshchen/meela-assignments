@@ -1,4 +1,6 @@
-use anyhow::Result;
+use crate::service::{OnboardingService, OnboardingServiceImpl};
+use crate::types::{AnswerInput, Onboarding, OnboardingType};
+use async_graphql::Result;
 use async_graphql::{Context, EmptySubscription, Object, Schema};
 use async_graphql_axum::{GraphQLRequest, GraphQLResponse};
 use axum::Router;
@@ -6,42 +8,48 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::{Html, IntoResponse};
 use axum::routing::get;
-use sqlx::PgPool;
 use std::net::SocketAddr;
-use std::sync::Arc;
 use tokio::net::TcpListener;
-use uuid::{uuid, Uuid};
-use crate::types::{Answer, AnswerInput, Onboarding, OnboardingState, OnboardingType};
+use uuid::{Uuid};
 
-struct Query {
-    db: Arc<PgPool>,
-}
+struct Query;
 
-struct Mutation {
-    db: Arc<PgPool>,
-}
+struct Mutation;
 
 #[Object]
 impl Query {
     async fn onboarding(&self, ctx: &Context<'_>, id: Uuid) -> Result<Onboarding> {
-        let _ = id;
-        Ok(Onboarding {
-            onboarding_type: OnboardingType::Individual,
-            state: OnboardingState::Pending,
-            questions: vec![],
-            answers: vec![],
-        })
+        ctx.data::<OnboardingServiceImpl>()?
+            .fetch_onboarding(id)
+            .await
+            .map_err(gql_err)
     }
 }
 
 #[Object]
 impl Mutation {
     async fn onboarding(&self, ctx: &Context<'_>, onboarding_type: OnboardingType) -> Result<Uuid> {
-        Ok( Uuid::new_v4())
+        ctx.data::<OnboardingServiceImpl>()?
+            .create_onboarding(onboarding_type)
+            .await
+            .map_err(gql_err)
     }
-    async fn answers(&self, ctx: &Context<'_>, answers: Vec<AnswerInput>) -> Result<bool> {
-        Ok(true)
+    async fn answers(
+        &self,
+        ctx: &Context<'_>,
+        answers: Vec<AnswerInput>,
+        onboarding_id: Uuid,
+    ) -> Result<bool> {
+        ctx.data::<OnboardingServiceImpl>()?
+            .answer_the_question(answers, onboarding_id)
+            .await
+            .map_err(gql_err)
     }
+}
+
+fn gql_err(e: anyhow::Error) -> async_graphql::Error {
+    log::error!("{e:?}");
+    async_graphql::Error::new("Internal server error")
 }
 async fn graphiql() -> impl IntoResponse {
     match tokio::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/www/index.html")).await {
@@ -54,32 +62,23 @@ async fn graphiql() -> impl IntoResponse {
 }
 
 async fn graphql_handler(
-    State(schema): State<Arc<Schema<Query, Mutation, EmptySubscription>>>,
+    State(schema): State<Schema<Query, Mutation, EmptySubscription>>,
     req: GraphQLRequest,
 ) -> GraphQLResponse {
     schema.execute(req.into_inner()).await.into()
 }
 
-pub async fn start_server(addr: SocketAddr, pg: &PgPool) -> Result<()> {
-    log::info!("{}", format!("Starting gql server on {}", addr.to_string()));
+pub async fn start_server(addr: SocketAddr, service: OnboardingServiceImpl) -> anyhow::Result<()> {
+    log::info!("Starting gql server on {addr}");
 
-    axum::serve(
-        TcpListener::bind(addr).await.unwrap(),
-        Router::new()
-            .route("/", get(graphiql).post(graphql_handler))
-            .with_state(Arc::new(
-                Schema::build(
-                    Query {
-                        db: Arc::new(pg.clone()),
-                    },
-                    Mutation {
-                        db: Arc::new(pg.clone()),
-                    },
-                    EmptySubscription,
-                )
-                .finish(),
-            )),
-    )
-    .await?;
+    let schema = Schema::build(Query, Mutation, EmptySubscription)
+        .data(service)
+        .finish();
+
+    let app = Router::new()
+        .route("/", get(graphiql).post(graphql_handler))
+        .with_state(schema);
+
+    axum::serve(TcpListener::bind(addr).await?, app).await?;
     Ok(())
 }

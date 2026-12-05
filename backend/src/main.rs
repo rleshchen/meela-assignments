@@ -3,6 +3,7 @@ use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use backend::config::configure;
 use backend::server::start_server;
+use backend::service::OnboardingServiceImpl;
 
 #[tokio::main]
 pub async fn main() -> Result<()> {
@@ -16,7 +17,7 @@ pub async fn main() -> Result<()> {
     tokio::select! {
         res = start_server(
             SocketAddr::new(config.listen_address, config.port),
-            &pool,
+            OnboardingServiceImpl {pg: pool},
         ) => res,
          _ = tokio::signal::ctrl_c() => {
             log::info!("Shutdown signal received");

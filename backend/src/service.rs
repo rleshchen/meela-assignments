@@ -5,11 +5,10 @@ use crate::types::{
 use anyhow::{Error, Ok, Result, anyhow};
 use sqlx::PgPool;
 use std::collections::{HashMap, HashSet};
-use std::sync::Arc;
 use uuid::Uuid;
 
 pub trait OnboardingService {
-    fn new(pg: Arc<PgPool>) -> Self;
+    fn new(pg: PgPool) -> Self;
     async fn create_onboarding(&self, onboarding_type: OnboardingType) -> Result<Uuid, Error>;
     async fn fetch_onboarding(&self, onboarding_id: Uuid) -> Result<Onboarding, Error>;
     async fn answer_the_question(
@@ -19,12 +18,13 @@ pub trait OnboardingService {
     ) -> Result<bool, Error>;
 }
 
+#[derive(Clone)]
 pub struct OnboardingServiceImpl {
-    pg: Arc<PgPool>,
+    pub pg: PgPool,
 }
 
 impl OnboardingService for OnboardingServiceImpl {
-     fn new(pg: Arc<PgPool>) -> Self {
+     fn new(pg: PgPool) -> Self {
         Self { pg }
     }
     async fn create_onboarding(&self, onboarding_type: OnboardingType) -> Result<Uuid, Error> {
@@ -32,7 +32,7 @@ impl OnboardingService for OnboardingServiceImpl {
         let default_quest_id = sqlx::query_scalar::<_, i32>(
             "select id from questionnaire where name = 'Default onboarding form'",
         )
-        .fetch_one(self.pg.as_ref())
+        .fetch_one(&self.pg)
         .await
         .inspect_err(|e| log::error!("{}", e.to_string()))
         .map_err(|e| anyhow::anyhow!(e.to_string()))?;
@@ -48,7 +48,7 @@ impl OnboardingService for OnboardingServiceImpl {
         .bind(onboarding_type)
         .bind(OnboardingState::Pending)
         .bind(default_quest_id)
-        .fetch_one(self.pg.as_ref())
+        .fetch_one(&self.pg)
         .await
         .inspect_err(|e| log::error!("{}", e.to_string()))
         .map_err(|e| anyhow::anyhow!(e.to_string()))?;
@@ -176,7 +176,7 @@ impl OnboardingService for OnboardingServiceImpl {
         let existing_onboarding = &self.fetch_onboarding(onboarding_id).await.ok();
 
         if let Some(onboarding) = existing_onboarding {
-            if (onboarding.state == OnboardingState::Completed) {
+            if onboarding.state == OnboardingState::Completed {
                 return Err(anyhow!("AlreadyCompleted"));
             }
         }
