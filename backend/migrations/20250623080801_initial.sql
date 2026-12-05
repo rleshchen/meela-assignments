@@ -14,7 +14,7 @@ create table onboarding
     "public_id"        uuid              not null,
     "type"             "OnboardingType"  not null        default 'Individual',
     "state"            "OnboardingState" not null        default 'Pending',
-    "questionnaire_id" int references questionnaire (id) default null unique
+    "questionnaire_id" int references questionnaire (id)
 );
 
 
@@ -41,6 +41,7 @@ create table answer
     content          text not null default '',
     option_reference int           default null,
     "question_id"    int references question (id) on delete cascade,
-    "questionare_id" int references questionnaire (id) on delete cascade
-)
+    "questionare_id" int references questionnaire (id) on delete cascade,
+    "onboarding_id" int references onboarding (id) on delete cascade
+);
 

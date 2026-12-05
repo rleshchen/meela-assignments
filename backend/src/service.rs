@@ -24,7 +24,7 @@ pub struct OnboardingServiceImpl {
 }
 
 impl OnboardingService for OnboardingServiceImpl {
-     fn new(pg: PgPool) -> Self {
+    fn new(pg: PgPool) -> Self {
         Self { pg }
     }
     async fn create_onboarding(&self, onboarding_type: OnboardingType) -> Result<Uuid, Error> {
@@ -58,13 +58,14 @@ impl OnboardingService for OnboardingServiceImpl {
 
     async fn fetch_onboarding(&self, onboarding_id: Uuid) -> Result<Onboarding, Error> {
         let mut conn = self.pg.acquire().await?;
-        let (onboarding_type, state, questionnaire_id): (
+        let (onboarding_internal_id, onboarding_type, state, questionnaire_id): (
+            i32,
             OnboardingType,
             OnboardingState,
             Option<i32>,
         ) = sqlx::query_as(
             r#"
-                select "type", "state", "questionnaire_id"
+                select id, "type", "state", "questionnaire_id"
                 from onboarding
                 where public_id = $1
                 "#,
@@ -138,15 +139,15 @@ impl OnboardingService for OnboardingServiceImpl {
             })
             .collect();
 
-        // 4. Fetch any answers already recorded against this questionnaire.
         let answer_rows: Vec<(i32, i32, String, Option<i32>)> = sqlx::query_as(
             r#"
             select id, question_id, content, option_reference
             from answer
-            where questionare_id = $1
+            where questionare_id = $1 and onboarding_id = $2
             "#,
         )
         .bind(questionnaire_id)
+        .bind(onboarding_internal_id)
         .fetch_all(&mut *conn)
         .await?;
 
@@ -223,20 +224,32 @@ impl OnboardingService for OnboardingServiceImpl {
         .bind(onboarding_id)
         .fetch_one(&mut *conn)
         .await?;
-
+        let onboarding_internal_id = sqlx::query_scalar::<_, i32>(
+            r#"
+                select id
+                from onboarding
+                where public_id = $1
+                "#,
+        )
+        .bind(onboarding_id)
+        .fetch_one(&self.pg)
+        .await
+        .inspect_err(|e| log::error!("{}", e.to_string()))
+        .map_err(|e| anyhow::anyhow!(e.to_string()))?;
         for answer in &answers_to_insert {
             let option_reference = answer.question_option_ref.first().copied();
 
             sqlx::query(
                 r#"
-            insert into answer (content, option_reference, question_id, questionare_id)
-            values ($1, $2, $3, $4)
+            insert into answer (content, option_reference, question_id, questionare_id, onboarding_id)
+            values ($1, $2, $3, $4, $5)
             "#,
             )
             .bind(&answer.content)
             .bind(option_reference)
             .bind(answer.question_id)
             .bind(questionnaire_id)
+            .bind(onboarding_internal_id)
             .execute(&mut *conn)
             .await?;
         }
@@ -254,12 +267,11 @@ impl OnboardingService for OnboardingServiceImpl {
             where public_id = $2
             "#,
             )
-                .bind(OnboardingState::Completed)
-                .bind(onboarding_id)
-                .execute(&mut *conn)
-                .await?;
+            .bind(OnboardingState::Completed)
+            .bind(onboarding_id)
+            .execute(&mut *conn)
+            .await?;
         }
-
 
         Ok(true)
     }

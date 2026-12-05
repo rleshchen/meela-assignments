@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 #[sqlx::test(fixtures("fixtures/20261205122634_default_questionnare.sql"))]
 async fn create_fetch_onboarding(pool: PgPool) {
-    let service = OnboardingServiceImpl::new(Arc::from(pool.clone()));
+    let service = OnboardingServiceImpl::new(pool.clone());
 
     let onboarding_id = service
         .create_onboarding(OnboardingType::Individual)
@@ -46,7 +46,7 @@ async fn answer_two_questions_with_first_option(pool: PgPool) {
             question_option_ref: vec![first.id],
         })
     }
-    let service = OnboardingServiceImpl::new(Arc::from(pool.clone()));
+    let service = OnboardingServiceImpl::new(pool);
 
     let onboarding_id = service
         .create_onboarding(OnboardingType::Individual)
@@ -114,7 +114,7 @@ async fn answer_two_questions_with_first_option(pool: PgPool) {
 
 #[sqlx::test(fixtures("fixtures/20261205122634_default_questionnare.sql"))]
 async fn onboarding_completes_after_last_answer(pool: PgPool) {
-    let service = OnboardingServiceImpl::new(Arc::from(pool.clone()));
+    let service = OnboardingServiceImpl::new(pool);
 
     let onboarding_id = service
         .create_onboarding(OnboardingType::Individual)

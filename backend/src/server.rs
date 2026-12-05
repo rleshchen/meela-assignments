@@ -11,6 +11,8 @@ use axum::routing::get;
 use std::net::SocketAddr;
 use tokio::net::TcpListener;
 use uuid::{Uuid};
+use tower_http::cors::{Any, CorsLayer};
+
 
 struct Query;
 
@@ -77,7 +79,13 @@ pub async fn start_server(addr: SocketAddr, service: OnboardingServiceImpl) -> a
 
     let app = Router::new()
         .route("/", get(graphiql).post(graphql_handler))
-        .with_state(schema);
+        .with_state(schema)
+        .layer(
+            CorsLayer::new()
+                .allow_origin(Any)
+                .allow_methods(Any)
+                .allow_headers(Any),
+        );;
 
     axum::serve(TcpListener::bind(addr).await?, app).await?;
     Ok(())

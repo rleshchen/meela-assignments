@@ -17,6 +17,7 @@ postgres = "0.19.10"
 async-graphql-axum = "7.2.1"
 async-graphql = { version = "7.2.1", features = ["uuid"]}
 axum = { version = "0.8.9" , features = ["macros"]}
+tower-http = { version = "0.7.1", features = ["cors"] }
 # utils
 anyhow = { version = "1.0.105", default-features = false }
 log = "0.4.35"
