@@ -12,8 +12,8 @@
 ## How to run
 ### Docker
 * go to artefact folder: ```cd artefact```
-* run ```docker-compose build```
-* run ```docker-compose up -d```
+* run ```docker-compose build``` or ```docker compose build```(depends on how old your docker is)
+* run ```docker-compose up -d``` or ```docker compose up -d```(depends on how old your docker is)
 * for default questions to be imported ```psql "$DATABASE_URL" -f 20261205122634_default_questionnare.sql```
 * go to [http://127.0.0.1:8080/](http://127.0.0.1:8080/)
 #### Known pitfalls
